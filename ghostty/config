@@ -13,6 +13,12 @@ font-family = Intel One Mono
 font-size = 16
 font-style = Medium
 
+# Disables all kinds of ligatures
+# Taken from https://github.com/ghostty-org/ghostty/issues/447#issuecomment-1732614771
+font-feature = -dlig
+font-feature = -liga
+font-feature = -calt
+
 # --- Input & Keyboard ---
 macos-option-as-alt = true
 
