@@ -4,7 +4,8 @@ set script-interpreter := ['bash', '-euo', 'pipefail']
 ssh_directory := home_directory() / ".ssh"
 ssh_config_file := ssh_directory / "config"
 ssh_keys_directory := ssh_directory / "keys"
-ssh_config_directory := ssh_directory / "config.d"
+# Helix only supports ssh_config.d for highlighting sshclientconfig files.
+ssh_config_directory := ssh_directory / "ssh_config.d"
 
 # Configure .ssh directory and config file.
 ssh-configure:
