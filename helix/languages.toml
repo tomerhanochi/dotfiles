@@ -1,10 +1,10 @@
 [language-server.ruff]
-command = "uvx ruff"
-args = ["server"]
+command = "uvx"
+args = ["ruff", "server"]
 
 [language-server.ty]
-command = "uvx ty"
-args = ["server"]
+command = "uvx"
+args = ["ty", "server"]
 
 [language-server.rust-analyzer.config]
 checkOnSave = true
