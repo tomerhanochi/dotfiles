@@ -62,16 +62,6 @@ EOF
 read "?Press ENTER once you have uploaded the public keys to continue..."
 echo "Done!"
 
-echo "Creating zellij terminal session..."
-zellij attach --create-background terminal
-zellij --session terminal action rename-tab zsh
-echo "Done!"
-
-echo "Creating zellij dotfiles session..."
-(
-  cd "${XDG_CONFIG_HOME}"
-  zellij attach --create-background dotfiles
-  zellij --session dotfiles action rename-tab hx
-  zellij --session dotfiles action new-tab --name zsh
-)
+echo "Creating zellij sessions..."
+just -g zellij-create-sessions
 echo "Done!"

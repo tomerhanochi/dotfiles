@@ -9,20 +9,20 @@ ssh_config_directory := ssh_directory / "ssh_config.d"
 
 # Configure .ssh directory and config file.
 ssh-configure:
-  mkdir -p '{{ ssh_directory }}' '{{ ssh_keys_directory }}' '{{ ssh_config_directory }}'
-  chmod 700 '{{ ssh_directory }}' '{{ ssh_keys_directory }}' '{{ ssh_config_directory }}'
-  SSH_CONFIG=$(
-  cat << 'EOF'
-  # You should only modify files in the directory below.
-  Include {{ ssh_config_directory }}/*
-  # Keep this Include at the very bottom of the file.
-  # ssh is first-match-wins, so these defaults silently override any Host block below.
-  Include {{ home_directory() / ".config" / "ssh_config.d" / "defaults.conf" }}
-  EOF
-  )
-  if ! grep -Fzq "$SSH_CONFIG" '{{ ssh_config_file }}'; then
-      printf "\n%s" "$SSH_CONFIG" >> '{{ ssh_config_file }}'
-  fi
+    mkdir -p '{{ ssh_directory }}' '{{ ssh_keys_directory }}' '{{ ssh_config_directory }}'
+    chmod 700 '{{ ssh_directory }}' '{{ ssh_keys_directory }}' '{{ ssh_config_directory }}'
+    SSH_CONFIG=$(
+    cat << 'EOF'
+    # You should only modify files in the directory below.
+    Include {{ ssh_config_directory }}/*
+    # Keep this Include at the very bottom of the file.
+    # ssh is first-match-wins, so these defaults silently override any Host block below.
+    Include {{ home_directory() / ".config" / "ssh_config.d" / "defaults.conf" }}
+    EOF
+    )
+    if ! grep -Fzq "$SSH_CONFIG" '{{ ssh_config_file }}'; then
+        printf "\n%s" "$SSH_CONFIG" >> '{{ ssh_config_file }}'
+    fi
 
 # Create a Secure Enclave (bio-protected) SSH key in the keychain under a common name
 ssh-create name:
@@ -32,11 +32,11 @@ ssh-create name:
 # Export Secure Enclave SSH keys into ~/.ssh/keys/<common-name>/, pointing `current` at the newest
 ssh-export:
     hash_pubkey() {
-      cat "$1" | ssh-keygen -lf - | grep -o 'SHA256:\S*'
+        cat "$1" | ssh-keygen -lf - | grep -o 'SHA256:\S*'
     }
 
     extract_ctk_identity() {
-      sc_auth list-ctk-identities -t ssh -e b64 | grep "$1"
+        sc_auth list-ctk-identities -t ssh -e b64 | grep "$1"
     }
 
     keycount="$(sc_auth list-ctk-identities -t ssh -e b64 | tail -n +2 | wc -l | tr -d '[:space:]')"
@@ -44,11 +44,11 @@ ssh-export:
     trap 'rm -rf "${tmpdir}"' EXIT
 
     (
-      cd "${tmpdir}"
-      for i in $(seq 0 "${keycount}"); do
+    cd "${tmpdir}"
+    for i in $(seq 0 "${keycount}"); do
         {
-          if [ "${i}" -ne 0 ]; then yes y | head -n "${i}"; fi
-          if [ "${i}" -ne "${keycount}" ]; then yes n | head -n "$((keycount - i))"; fi
+            if [ "${i}" -ne 0 ]; then yes y | head -n "${i}"; fi
+            if [ "${i}" -ne "${keycount}" ]; then yes n | head -n "$((keycount - i))"; fi
         } | SSH_ASKPASS_REQUIRE=force SSH_ASKPASS=echo ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N "" &> /dev/null || true
 
         public_key_path="$(find . -type f -name '*.pub')"
@@ -65,16 +65,16 @@ ssh-export:
         chmod 700 "${directory}"
         mv "${public_key_path}" "${directory}/${ctk_identity_label}.pub"
         mv "${private_key_path}" "${directory}/${ctk_identity_label}"
-      done
+    done
     )
 
     # Point `current` at the newest label in each exported identity directory. Labels are
     # `%Y-%m-%dT%H-%M-%S` timestamps, so a lexicographic sort is chronological.
     find '{{ ssh_keys_directory }}' -type f -name '*.pub' -exec dirname {} ';' | sort -u | while read -r directory; do
-      latest="$(find "${directory}" -maxdepth 1 -type f ! -name '*.pub' ! -name 'current' -exec basename {} ';' | sort | tail -n1)"
-      [ -n "${latest}" ] || continue
-      ln -sf "${latest}" "${directory}/current"
-      ln -sf "${latest}.pub" "${directory}/current.pub"
+        latest="$(find "${directory}" -maxdepth 1 -type f ! -name '*.pub' ! -name 'current' -exec basename {} ';' | sort | tail -n1)"
+        [ -n "${latest}" ] || continue
+        ln -sf "${latest}" "${directory}/current"
+        ln -sf "${latest}.pub" "${directory}/current.pub"
     done
 
 llama_cpp_directory := justfile_directory() / ".." / "llama.cpp"
@@ -85,3 +85,53 @@ llama-server port="22251":
     llama-server --models-preset '{{ llama_cpp_models_preset }}' --port '{{ port }}'
 
 alias llm := llama-server
+
+zellij_plugin_directory := env_var("XDG_DATA_HOME") / "zellij" / "plugins"
+
+zellij-install-plugin name version url sha256sum='':
+    tmp="$(mktemp)"
+    delete_tmp() {
+        rm -f "${tmp}";
+    }
+    trap delete_tmp EXIT
+    curl -Ls '{{ url }}' -o "${tmp}"
+
+    if [[ -n '{{ sha256sum }}' ]] && [[ "$(sha256sum "${tmp}" | awk '{print $1}')" != '{{ sha256sum }}' ]]; then
+        echo "SHA256 checksum of installed plugin doesn't match provided checksum, not installing."
+        exit
+    fi
+
+    mkdir -p '{{ zellij_plugin_directory }}'
+    mv "${tmp}" '{{ zellij_plugin_directory }}/{{ name }}-{{ version }}.wasm'
+
+zellij-install-plugin-zjstatus: (zellij-install-plugin "zjstatus" "0.24" "https://github.com/dj95/zjstatus/releases/download/v0.24.0/zjstatus.wasm" "1ccedece1ded62cf3e209be690cdd39ca6fb9e8228ed71a951f6507f9956669b")
+
+zellij-install-plugins: zellij-install-plugin-zjstatus
+
+zellij-create-session session_name directory first_tab *tabs:
+    cd '{{ directory }}'
+    zellij attach --create-background '{{ session_name }}'
+    zellij --session '{{ session_name }}' action rename-tab-by-id 1 '{{ first_tab }}'
+    tabs=({{ tabs }})
+    if [[ "${#tabs[@]}" -eq 0 ]]; then
+        exit
+    fi
+
+    for tab in "${tabs[@]}"; do
+        zellij --session '{{ session_name }}' action new-tab --name "${tab}"
+    done
+
+zellij-create-session-dotfiles: (zellij-create-session "dotfiles" env_var("XDG_CONFIG_HOME") "hx" "zsh")
+zellij-create-session-terminal: (zellij-create-session "terminal" env_var("HOME") "zsh")
+
+zellij-create-sessions: zellij-create-session-terminal zellij-create-session-dotfiles
+
+zellij-delete-sessions +sessions:
+    sessions=({{ sessions }})
+    for session in "${sessions[@]}"; do
+        {
+            zellij kill-session "${session}"
+            zellij delete-session "${session}"
+        } || true
+    done
+
