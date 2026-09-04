@@ -10,6 +10,7 @@ alias ls=eza
 ###########################
 ######## AUTOLOADS ########
 ###########################
+fpath=("${XDG_DATA_HOME}/zsh/site-functions" $fpath)
 autoload -Uz compinit && compinit
 autoload -Uz select-word-style && select-word-style bash
 
