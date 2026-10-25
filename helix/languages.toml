@@ -28,7 +28,6 @@ roots = ["pyproject.toml", ".git", ".venv", "venv"]
 [[language]]
 name = "rust"
 auto-format = true
-formatter = { command = "rustfmt" }
 
 [[language]]
 name = "yaml"

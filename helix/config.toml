@@ -26,6 +26,7 @@ t = [
 	':redraw',
 	':set mouse false',
 ]
+"space" = ":toggle inline-diagnostics.max-diagnostics 0 10"
 
 [keys.normal.C-b]
 a = ":buffer-close-all"
