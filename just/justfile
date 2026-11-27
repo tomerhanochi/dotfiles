@@ -77,15 +77,6 @@ ssh-export:
         ln -sf "${latest}.pub" "${directory}/current.pub"
     done
 
-llama_cpp_directory := justfile_directory() / ".." / "llama.cpp"
-llama_cpp_models_preset := llama_cpp_directory / "preset.ini"
-
-# Run llama-server based on the given preset file
-llama-server port="22251":
-    llama-server --models-preset '{{ llama_cpp_models_preset }}' --port '{{ port }}'
-
-alias llm := llama-server
-
 zellij_plugin_directory := env_var("XDG_DATA_HOME") / "zellij" / "plugins"
 
 zellij-install-plugin name version url sha256sum='':
