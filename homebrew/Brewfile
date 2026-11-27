@@ -16,6 +16,7 @@ brew "yazi"
 
 # Containers
 brew "docker"
+brew "docker-buildx"
 brew "docker-credential-helper"
 cask "orbstack"
 
@@ -40,15 +41,8 @@ cask "proton-mail"
 cask "proton-pass"
 cask "protonvpn"
 
-# Google
-cask "google-drive"
-
 # Mozilla
 cask "firefox"
-
-# Video Players
-cask "iina"
-cask "jellyfin"
 
 # Linux ISOs
 cask "calibre"
