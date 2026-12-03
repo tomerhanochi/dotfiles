@@ -4,7 +4,6 @@ brew "delta"
 brew "eza"
 brew "helix"
 brew "ripgrep"
-brew "zellij"
 brew "zoxide"
 
 # Utilities
@@ -28,9 +27,6 @@ brew "uv"
 
 # Fonts
 cask "font-intel-one-mono"
-
-# Terminal
-cask "ghostty"
 
 # Window Management
 cask "rectangle"
