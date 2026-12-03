@@ -1,7 +1,7 @@
 *
-# Alacritty
-!ghostty
-!ghostty/**
+# Rex
+!rex
+!rex/*.lua
 # Helix
 !helix
 !helix/*.toml
@@ -10,9 +10,6 @@
 # Starship
 !starship
 !starship/**
-# Zellij
-!zellij
-!zellij/**
 # ZSH
 !zsh
 !zsh/.zshrc
